@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>DuckStudy — Home</title>
+  <link href="https://fonts.googleapis.com/css2?family=Jersey+10&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --yellow: #FFFF00;
+      --yolk:   #FFD700;
+      --orange: #FF9900;
+      --deep:   #FFB300;
+      --black:  #1a1100;
+      --butter: #FFFACD;
+    }
+
+    body {
+      background-color: var(--yellow);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Nunito', sans-serif;
+      overflow-x: hidden;
+      position: relative;
+      padding: 40px 20px;
+    }
+
+    /* Polka dot bg */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: radial-gradient(circle, rgba(0,0,0,0.07) 2px, transparent 2px);
+      background-size: 36px 36px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Blobs */
+    .blob {
+      position: fixed; border-radius: 50%;
+      filter: blur(60px); opacity: 0.35;
+      pointer-events: none; z-index: 0;
+      animation: drift 8s ease-in-out infinite alternate;
+    }
+    .blob1 { width:340px; height:340px; background:#FFD700; top:-80px;    left:-80px;  animation-duration:9s; }
+    .blob2 { width:260px; height:260px; background:#FF9900; bottom:-60px; right:-60px; animation-duration:11s; }
+    .blob3 { width:180px; height:180px; background:#FFF176; top:40%;      left:65%;    animation-duration:7s; }
+    @keyframes drift {
+      from { transform: translate(0,0) scale(1); }
+      to   { transform: translate(30px,20px) scale(1.08); }
+    }
+
+    /* Floating emoji deco */
+    .deco {
+      position: fixed; pointer-events: none;
+      z-index: 0; opacity: 0;
+      animation: gentle-float linear infinite;
+    }
+    @keyframes gentle-float {
+      0%   { transform: translateY(0px)   rotate(0deg);      opacity: 0; }
+      10%  { opacity: var(--op); }
+      90%  { opacity: var(--op); }
+      100% { transform: translateY(-28px) rotate(var(--rot)); opacity: 0; }
+    }
+
+    /* ── Main wrapper ── */
+    .page {
+      position: relative; z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 28px;
+      width: 100%;
+      max-width: 560px;
+    }
+
+    /* ── Top logo bar ── */
+    .logo-bar {
+      display: flex; align-items: center; gap: 12px;
+      animation: pop-in 0.5s cubic-bezier(.36,1.4,.5,1) both;
+    }
+    .logo-text {
+      font-family: 'Jersey 10', cursive;
+      font-size: clamp(38px, 8vw, 60px);
+      color: var(--black);
+      letter-spacing: 2px;
+      text-shadow: 3px 3px 0 var(--orange), 6px 6px 0 rgba(0,0,0,0.10);
+      line-height: 1;
+      user-select: none;
+    }
+    .duck {
+      width: clamp(48px, 9vw, 68px);
+      height: auto;
+      animation: waddle 0.7s ease-in-out infinite alternate;
+      transform-origin: bottom center;
+      filter: drop-shadow(2px 4px 0px rgba(0,0,0,0.15));
+    }
+    @keyframes waddle {
+      from { transform: rotate(-6deg) translateY(0px); }
+      to   { transform: rotate(6deg)  translateY(-5px); }
+    }
+
+    /* ── Welcome card ── */
+    .welcome-card {
+      background: var(--butter);
+      border: 3.5px solid var(--black);
+      border-radius: 28px;
+      box-shadow: 7px 7px 0 var(--black);
+      padding: 28px 36px 30px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      animation: pop-in 0.55s cubic-bezier(.36,1.4,.5,1) 0.1s both;
+    }
+    .welcome-label {
+      font-family: 'Jersey 10', cursive;
+      font-size: 15px;
+      letter-spacing: 2px;
+      color: var(--black);
+      opacity: 0.45;
+      text-transform: uppercase;
+    }
+    .welcome-name {
+      font-family: 'Jersey 10', cursive;
+      font-size: clamp(28px, 6vw, 42px);
+      color: var(--black);
+      letter-spacing: 1px;
+      line-height: 1.1;
+    }
+    .welcome-name span {
+      color: var(--orange);
+    }
+
+    /* ── Quacks counter ── */
+    .quacks-badge {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--orange);
+      border: 3px solid var(--black);
+      border-radius: 999px;
+      padding: 8px 24px 10px;
+      box-shadow: 4px 4px 0 var(--black);
+      position: relative;
+    }
+    .quacks-label {
+      font-family: 'Jersey 10', cursive;
+      font-size: 20px;
+      color: var(--black);
+      letter-spacing: 1px;
+    }
+    .quacks-count {
+      font-family: 'Jersey 10', cursive;
+      font-size: 26px;
+      color: var(--black);
+      min-width: 36px;
+      text-align: center;
+      transition: transform 0.3s cubic-bezier(.36,1.6,.5,1);
+    }
+    .quacks-count.bump {
+      transform: scale(1.4);
+    }
+
+
+
+    /* ── Action grid ── */
+    .action-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 14px;
+      animation: pop-in 0.55s cubic-bezier(.36,1.4,.5,1) 0.25s both;
+    }
+
+    .action-btn {
+      font-family: 'Jersey 10', cursive;
+      font-size: clamp(17px, 3.5vw, 22px);
+      letter-spacing: 1.5px;
+      color: var(--black);
+      border: 3.5px solid var(--black);
+      border-radius: 18px;
+      padding: 20px 12px 22px;
+      cursor: pointer;
+      box-shadow: 5px 5px 0 var(--black);
+      transition: transform 0.1s, box-shadow 0.1s, background 0.15s, filter 0.15s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      position: relative;
+      overflow: hidden;
+    }
+    .action-btn .btn-icon {
+      font-size: clamp(28px, 6vw, 38px);
+      line-height: 1;
+    }
+    .action-btn:hover  { transform: translate(-2px,-2px); box-shadow: 8px 8px 0 var(--black); filter: brightness(1.06); }
+    .action-btn:active { transform: translate(3px,3px);   box-shadow: 2px 2px 0 var(--black); }
+
+    .btn-chat    { background: #FFFACD; }
+    .btn-quiz    { background: #FFD700; }
+    .btn-notes   { background: #FFE082; }
+    .btn-session { background: #FF9900; }
+
+    /* ── Session timer in logo bar ── */
+    .session-btn {
+      font-family: 'Jersey 10', cursive; font-size: 16px; letter-spacing: 1px;
+      color: var(--black); background: var(--yolk);
+      border: 2.5px solid var(--black); border-radius: 12px;
+      padding: 6px 16px 8px; box-shadow: 3px 3px 0 var(--black);
+      cursor: pointer; white-space: nowrap;
+      transition: transform 0.1s, box-shadow 0.1s, background 0.15s;
+      display: flex; align-items: center; gap: 7px;
+      flex-shrink: 0;
+    }
+    .session-btn:hover  { transform: translate(-1px,-1px); box-shadow: 5px 5px 0 var(--black); }
+    .session-btn:active { transform: translate(2px,2px);   box-shadow: 1px 1px 0 var(--black); }
+    .session-btn.active { background: #FF9900; }
+    .session-timer {
+      font-family: 'Jersey 10', cursive; font-size: 15px;
+      color: var(--black); letter-spacing: 1px;
+    }
+
+    /* ── Session earned toast ── */
+    .session-toast {
+      position: fixed; bottom: 32px; left: 50%; transform: translateX(-50%) translateY(0);
+      z-index: 100;
+      background: var(--butter);
+      border: 3.5px solid var(--black); border-radius: 20px;
+      box-shadow: 6px 6px 0 var(--black);
+      padding: 16px 32px 18px;
+      display: flex; align-items: center; gap: 14px;
+      font-family: 'Jersey 10', cursive; font-size: 22px; color: var(--black);
+      letter-spacing: 1px; white-space: nowrap;
+      animation: toast-in 0.4s cubic-bezier(.36,1.4,.5,1) both;
+    }
+    .session-toast.hiding {
+      animation: toast-out 0.4s ease-in forwards;
+    }
+    @keyframes toast-in {
+      from { opacity:0; transform: translateX(-50%) translateY(30px) scale(0.9); }
+      to   { opacity:1; transform: translateX(-50%) translateY(0)    scale(1); }
+    }
+    @keyframes toast-out {
+      from { opacity:1; transform: translateX(-50%) translateY(0)    scale(1); }
+      to   { opacity:0; transform: translateX(-50%) translateY(20px) scale(0.9); }
+    }
+
+    /* ── +N float above quacks badge ── */
+    .quacks-plus {
+      position: absolute;
+      font-family: 'Jersey 10', cursive;
+      font-size: 22px; color: var(--black);
+      pointer-events: none;
+      animation: plus-float 1.4s cubic-bezier(.2,.8,.4,1) forwards;
+      white-space: nowrap;
+      text-shadow: 2px 2px 0 var(--orange);
+      z-index: 50;
+    }
+    @keyframes plus-float {
+      0%   { opacity: 0; transform: translateY(0)     scale(0.6); }
+      20%  { opacity: 1; transform: translateY(-10px) scale(1.2); }
+      70%  { opacity: 1; transform: translateY(-40px) scale(1); }
+      100% { opacity: 0; transform: translateY(-60px) scale(0.9); }
+    }
+    @keyframes pop-in {
+      from { opacity:0; transform: scale(0.88) translateY(20px); }
+      to   { opacity:1; transform: scale(1)    translateY(0); }
+    }
+
+    /* loading skeleton pulse */
+    .skeleton {
+      background: linear-gradient(90deg, rgba(0,0,0,0.07) 25%, rgba(0,0,0,0.13) 50%, rgba(0,0,0,0.07) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s infinite;
+      border-radius: 8px;
+    }
+    @keyframes shimmer {
+      from { background-position: 200% 0; }
+      to   { background-position: -200% 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="blob blob1"></div>
+  <div class="blob blob2"></div>
+  <div class="blob blob3"></div>
+
+  <div class="page">
+
+    <!-- Logo bar -->
+    <div class="logo-bar" style="width:100%; justify-content: space-between;">
+      <div style="display:flex; align-items:center; gap:12px;">
+        <span class="logo-text">DUCKSTUDY</span>
+        <svg class="duck" viewBox="0 0 120 130" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="60" cy="90" rx="44" ry="36" fill="#FFD700" stroke="#1a1100" stroke-width="3"/>
+          <ellipse cx="38" cy="94" rx="18" ry="11" fill="#FFC200" stroke="#1a1100" stroke-width="2" transform="rotate(-15 38 94)"/>
+          <circle cx="72" cy="46" r="28" fill="#FFD700" stroke="#1a1100" stroke-width="3"/>
+          <ellipse cx="97" cy="52" rx="14" ry="8" fill="#FF9900" stroke="#1a1100" stroke-width="2.5"/>
+          <circle cx="80" cy="40" r="9" fill="white" stroke="#1a1100" stroke-width="2"/>
+          <circle cx="82" cy="41" r="4.5" fill="#1a1100"/>
+          <circle cx="84" cy="39" r="1.5" fill="white"/>
+          <rect x="67" y="33" width="17" height="13" rx="4" fill="none" stroke="#1a1100" stroke-width="2.5"/>
+          <line x1="84" y1="39" x2="90" y2="39" stroke="#1a1100" stroke-width="2"/>
+          <rect x="90" y="33" width="14" height="13" rx="4" fill="none" stroke="#1a1100" stroke-width="2.5"/>
+          <ellipse cx="20" cy="82" rx="12" ry="8" fill="#FFC200" stroke="#1a1100" stroke-width="2" transform="rotate(-30 20 82)"/>
+          <ellipse cx="48" cy="124" rx="14" ry="6" fill="#FF9900" stroke="#1a1100" stroke-width="2"/>
+          <ellipse cx="72" cy="124" rx="14" ry="6" fill="#FF9900" stroke="#1a1100" stroke-width="2"/>
+        </svg>
+      </div>
+      <button class="session-btn" id="sessionBtn" onclick="toggleSession()">
+        <span id="sessionIcon">⚡</span>
+        <span id="sessionLabel">START SESSION</span>
+        <span class="session-timer" id="sessionTimer" style="display:none;"></span>
+      </button>
+    </div>
+
+    <!-- Welcome card -->
+    <div class="welcome-card">
+      <div class="welcome-label">WELCOME BACK</div>
+      <div class="welcome-name" id="welcomeName">hey, <span id="usernameDisplay">duck</span> 🦆</div>
+
+      <!-- Quacks counter -->
+      <div class="quacks-badge">
+        <span class="quacks-label">🦆</span>
+        <span class="quacks-count" id="quacksCount">—</span>
+      </div>
+
+
+    </div>
+
+    <!-- Action buttons grid -->
+    <div class="action-grid">
+      <a href="chat.html" class="action-btn btn-chat">
+        <span class="btn-icon">💬</span>
+        CHAT
+      </a>
+      <a href="quiz.html" class="action-btn btn-quiz">
+        <span class="btn-icon">🧠</span>
+        START QUIZ
+      </a>
+      <a href="notes.html" class="action-btn btn-notes">
+        <span class="btn-icon">📝</span>
+        GENERATE NOTES
+      </a>
+    </div>
+
+  </div>
+
+  <script>
+    /* ── Emoji scatter ── */
+    const emojis = ['🦆','📚','✏️','🌟','📖','🎓','⭐','🖊️','📝','🔖'];
+    for (let i = 0; i < 28; i++) {
+      let x, y, tries = 0;
+      do { x = Math.random()*96+2; y = Math.random()*92+2; tries++; }
+      while (x>15 && x<85 && y>10 && y<90 && tries < 20);
+      const el = document.createElement('div');
+      el.className = 'deco';
+      el.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+      const size  = 14 + Math.random()*12;
+      const dur   = 7  + Math.random()*8;
+      const delay = -(Math.random()*dur);
+      const rot   = (Math.random()*30-15)+'deg';
+      const op    = (0.13+Math.random()*0.15).toFixed(2);
+      el.style.cssText = `left:${x}%;top:${y}%;font-size:${size}px;animation-duration:${dur}s;animation-delay:${delay}s;--rot:${rot};--op:${op};`;
+      document.body.insertBefore(el, document.body.firstChild);
+    }
+
+    /* ── Read username from localStorage ── */
+    const storedUser = localStorage.getItem('username') || 'duck';
+    document.getElementById('usernameDisplay').textContent = storedUser;
+
+    /* ── Fetch /progress ── */
+async function loadProgress() {
+  try {
+    const token = localStorage.getItem('token');
+
+    const res = await fetch('http://127.0.0.1:8000/progress', {   // ✅ FIX 1
+      headers: token ? { 'Authorization': `Bearer ${token}` } : {}
+    });
+
+    if (!res.ok) throw new Error('failed');
+
+    const data = await res.json();
+
+    const quacks = data.total_quacks ?? 0;   // ✅ FIX 2
+
+    const countEl = document.getElementById('quacksCount');
+    animateCount(countEl, quacks);
+
+  } catch (e) {
+    document.getElementById('quacksCount').textContent = '0';
+  }
+}
+
+    /* Count-up animation */
+    function animateCount(el, target) {
+      const duration = 900;
+      const start = performance.now();
+      function step(now) {
+        const t = Math.min(1, (now - start) / duration);
+        const ease = 1 - Math.pow(1 - t, 3);
+        el.textContent = Math.round(ease * target);
+        if (t < 1) requestAnimationFrame(step);
+        else {
+          el.textContent = target;
+          el.classList.add('bump');
+          setTimeout(() => el.classList.remove('bump'), 300);
+        }
+      }
+      requestAnimationFrame(step);
+    }
+
+    /* ── Session timer ── */
+    let sessionRunning = false;
+    let sessionStart   = null;
+    let sessionInterval = null;
+
+    function toggleSession() {
+      const btn    = document.getElementById('sessionBtn');
+      const label  = document.getElementById('sessionLabel');
+      const icon   = document.getElementById('sessionIcon');
+      const timer  = document.getElementById('sessionTimer');
+
+      if (!sessionRunning) {
+        sessionRunning = true;
+        sessionStart   = Date.now();
+        btn.classList.add('active');
+        icon.textContent  = '🛑';
+        label.textContent = 'END SESSION';
+        timer.style.display = 'inline';
+        sessionInterval = setInterval(() => {
+          const elapsed = Math.floor((Date.now() - sessionStart) / 1000);
+          const h = String(Math.floor(elapsed / 3600)).padStart(2,'0');
+          const m = String(Math.floor((elapsed % 3600) / 60)).padStart(2,'0');
+          const s = String(elapsed % 60).padStart(2,'0');
+          timer.textContent = elapsed >= 3600 ? `${h}:${m}:${s}` : `${m}:${s}`;
+        }, 1000);
+      } else {
+        sessionRunning = false;
+        clearInterval(sessionInterval);
+
+        // Calculate quacks earned: 1 per minute
+        const elapsedSeconds = Math.floor((Date.now() - sessionStart) / 1000);
+        const quacksEarned   = Math.floor(elapsedSeconds / 60);
+
+        btn.classList.remove('active');
+        icon.textContent    = '⚡';
+        label.textContent   = 'START SESSION';
+        timer.style.display = 'none';
+        timer.textContent   = '';
+
+        // Show toast
+        showSessionToast(quacksEarned);
+
+        // Save to DB and update counter
+        if (quacksEarned > 0) {
+          saveSessionQuacks(quacksEarned);
+        }
+      }
+    }
+
+async function saveSessionQuacks(quacks) {
+  try {
+    const token = localStorage.getItem('token');
+
+    await fetch('http://127.0.0.1:8000/progress', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { 'Authorization': `Bearer ${token}` } : {})
+      },
+      body: JSON.stringify({ quacks })
+    });
+
+  } catch (e) {
+    console.log("Progress save failed:", e);
+  }
+
+  // UI update (always runs)
+  const countEl = document.getElementById('quacksCount');
+  const current = parseInt(countEl.textContent) || 0;
+
+  animateCount(countEl, current + quacks);
+  floatPlus(quacks);
+}
+    function floatPlus(quacks) {
+      const badge = document.querySelector('.quacks-badge');
+      const el = document.createElement('div');
+      el.className   = 'quacks-plus';
+      el.textContent = `+${quacks} 🦆`;
+      // Centre it over the badge
+      el.style.left   = '50%';
+      el.style.bottom = '100%';
+      el.style.transform = 'translateX(-50%)';
+      badge.appendChild(el);
+      el.addEventListener('animationend', () => el.remove(), { once: true });
+    }
+
+    function showSessionToast(quacks) {
+      // Remove any existing toast
+      const old = document.getElementById('sessionToast');
+      if (old) old.remove();
+
+      const toast = document.createElement('div');
+      toast.id        = 'sessionToast';
+      toast.className = 'session-toast';
+      toast.innerHTML = quacks > 0
+        ? `<span>🦆</span><span>SESSION DONE! +${quacks} QUACK${quacks !== 1 ? 'S' : ''} EARNED</span>`
+        : `<span>🦆</span><span>SESSION ENDED — STUDY LONGER TO EARN QUACKS!</span>`;
+      document.body.appendChild(toast);
+
+      // Auto-dismiss after 3.5s
+      setTimeout(() => {
+        toast.classList.add('hiding');
+        toast.addEventListener('animationend', () => toast.remove(), { once: true });
+      }, 3500);
+    }
+
+    loadProgress();
+  </script>
+
+</body>
+</html>

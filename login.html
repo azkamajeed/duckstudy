@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>DuckStudy — Login</title>
+  <link href="https://fonts.googleapis.com/css2?family=Jersey+10&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --yellow: #FFFF00;
+      --yolk:   #FFD700;
+      --orange: #FF9900;
+      --deep:   #FFB300;
+      --black:  #1a1100;
+      --white:  #fffde7;
+    }
+
+    body {
+      background-color: var(--yellow);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Nunito', sans-serif;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Polka dot bg */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: radial-gradient(circle, rgba(0,0,0,0.07) 2px, transparent 2px);
+      background-size: 36px 36px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Blobs */
+    .blob {
+      position: fixed; border-radius: 50%;
+      filter: blur(60px); opacity: 0.35;
+      pointer-events: none; z-index: 0;
+      animation: drift 8s ease-in-out infinite alternate;
+    }
+    .blob1 { width:340px; height:340px; background:#FFD700; top:-80px;  left:-80px;  animation-duration:9s; }
+    .blob2 { width:260px; height:260px; background:#FF9900; bottom:-60px; right:-60px; animation-duration:11s; }
+    .blob3 { width:180px; height:180px; background:#FFF176; top:50%;    left:70%;    animation-duration:7s; }
+    @keyframes drift {
+      from { transform: translate(0,0) scale(1); }
+      to   { transform: translate(30px,20px) scale(1.08); }
+    }
+
+    /* Floating emoji deco */
+    .deco {
+      position: fixed; pointer-events: none;
+      z-index: 0; opacity: 0;
+      animation: gentle-float linear infinite;
+    }
+    @keyframes gentle-float {
+      0%   { transform: translateY(0px)   rotate(0deg);      opacity: 0; }
+      10%  { opacity: var(--op); }
+      90%  { opacity: var(--op); }
+      100% { transform: translateY(-28px) rotate(var(--rot)); opacity: 0; }
+    }
+
+    /* ── Card ── */
+    .card {
+      position: relative; z-index: 1;
+      background: #FFFACD;
+      border: 3.5px solid var(--black);
+      border-radius: 28px;
+      box-shadow: 8px 8px 0 var(--black);
+      padding: 40px 44px 44px;
+      width: min(92vw, 420px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+      animation: card-drop 0.6s cubic-bezier(.36,1.4,.5,1) both;
+    }
+    @keyframes card-drop {
+      from { opacity:0; transform: translateY(-40px) scale(0.92); }
+      to   { opacity:1; transform: translateY(0)     scale(1); }
+    }
+
+    /* Logo */
+    .logo-row {
+      display: flex; align-items: center; gap: 10px;
+      margin-bottom: 6px;
+    }
+    .logo-text {
+      font-family: 'Jersey 10', cursive;
+      font-size: clamp(36px, 8vw, 56px);
+      color: var(--black);
+      letter-spacing: 2px;
+      text-shadow: 3px 3px 0 var(--orange), 6px 6px 0 rgba(0,0,0,0.10);
+      line-height: 1;
+      user-select: none;
+    }
+    .duck {
+      width: clamp(44px, 9vw, 62px);
+      height: auto;
+      animation: waddle 0.7s ease-in-out infinite alternate;
+      transform-origin: bottom center;
+      filter: drop-shadow(2px 4px 0px rgba(0,0,0,0.15));
+    }
+    @keyframes waddle {
+      from { transform: rotate(-6deg) translateY(0px); }
+      to   { transform: rotate(6deg)  translateY(-5px); }
+    }
+
+    /* Subtitle */
+    .subtitle {
+      font-family: 'Jersey 10', cursive;
+      font-size: 17px;
+      color: var(--black);
+      opacity: 0.55;
+      letter-spacing: 1px;
+      margin-bottom: 28px;
+    }
+
+    /* Form fields */
+    .field {
+      width: 100%;
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .field label {
+      font-family: 'Jersey 10', cursive;
+      font-size: 18px;
+      color: var(--black);
+      letter-spacing: 1px;
+    }
+    .field input {
+      width: 100%;
+      padding: 12px 16px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--black);
+      background: var(--yellow);
+      border: 3px solid var(--black);
+      border-radius: 12px;
+      outline: none;
+      box-shadow: 3px 3px 0 var(--black);
+      transition: box-shadow 0.15s, transform 0.15s;
+    }
+    .field input::placeholder { color: rgba(26,17,0,0.35); font-weight: 400; }
+    .field input:focus {
+      box-shadow: 5px 5px 0 var(--black);
+      transform: translate(-1px, -1px);
+    }
+
+    /* Login button */
+    .btn-login {
+      margin-top: 10px;
+      width: 100%;
+      font-family: 'Jersey 10', cursive;
+      font-size: 24px;
+      letter-spacing: 2px;
+      color: var(--black);
+      background: var(--orange);
+      border: 3.5px solid var(--black);
+      border-radius: 14px;
+      padding: 13px 0 15px;
+      cursor: pointer;
+      box-shadow: 5px 5px 0 var(--black);
+      transition: transform 0.1s, box-shadow 0.1s, background 0.15s;
+      position: relative;
+      overflow: visible;
+    }
+    .btn-login:hover  { background: var(--deep); transform: translate(-2px,-2px); box-shadow: 8px 8px 0 var(--black); }
+    .btn-login:active { transform: translate(3px,3px); box-shadow: 2px 2px 0 var(--black); }
+    .btn-login:disabled { opacity: 0.55; cursor: not-allowed; transform: none; box-shadow: 5px 5px 0 var(--black); }
+
+    /* Status message */
+    .status {
+      margin-top: 14px;
+      font-family: 'Jersey 10', cursive;
+      font-size: 17px;
+      letter-spacing: 0.5px;
+      min-height: 24px;
+      text-align: center;
+      transition: opacity 0.2s;
+    }
+    .status.error   { color: #c0392b; }
+    .status.success { color: #1a7a1a; }
+
+    /* Spinner inside button */
+    .spinner {
+      display: inline-block;
+      width: 18px; height: 18px;
+      border: 3px solid var(--black);
+      border-top-color: transparent;
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Sign up row */
+    .signup-row {
+      margin-top: 18px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--black);
+      opacity: 0.75;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-signup {
+      font-family: 'Jersey 10', cursive;
+      font-size: 17px;
+      letter-spacing: 1px;
+      color: var(--black);
+      background: var(--orange);
+      border: 2.5px solid var(--black);
+      border-radius: 10px;
+      padding: 4px 16px 6px;
+      box-shadow: 3px 3px 0 var(--black);
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 0.1s, box-shadow 0.1s, background 0.15s;
+      display: inline-block;
+    }
+    .btn-signup:hover  { background: var(--deep); transform: translate(-1px,-1px); box-shadow: 5px 5px 0 var(--black); }
+    .btn-signup:active { transform: translate(2px,2px); box-shadow: 1px 1px 0 var(--black); }
+
+  </style>
+</head>
+<body>
+
+  <div class="blob blob1"></div>
+  <div class="blob blob2"></div>
+  <div class="blob blob3"></div>
+
+  <div class="card">
+
+    <!-- Logo -->
+    <div class="logo-row">
+      <span class="logo-text">DUCKSTUDY</span>
+      <svg class="duck" viewBox="0 0 120 130" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="60" cy="90" rx="44" ry="36" fill="#FFD700" stroke="#1a1100" stroke-width="3"/>
+        <ellipse cx="38" cy="94" rx="18" ry="11" fill="#FFC200" stroke="#1a1100" stroke-width="2" transform="rotate(-15 38 94)"/>
+        <circle cx="72" cy="46" r="28" fill="#FFD700" stroke="#1a1100" stroke-width="3"/>
+        <ellipse cx="97" cy="52" rx="14" ry="8" fill="#FF9900" stroke="#1a1100" stroke-width="2.5"/>
+        <circle cx="80" cy="40" r="9" fill="white" stroke="#1a1100" stroke-width="2"/>
+        <circle cx="82" cy="41" r="4.5" fill="#1a1100"/>
+        <circle cx="84" cy="39" r="1.5" fill="white"/>
+        <rect x="67" y="33" width="17" height="13" rx="4" fill="none" stroke="#1a1100" stroke-width="2.5"/>
+        <line x1="84" y1="39" x2="90" y2="39" stroke="#1a1100" stroke-width="2"/>
+        <rect x="90" y="33" width="14" height="13" rx="4" fill="none" stroke="#1a1100" stroke-width="2.5"/>
+        <ellipse cx="20" cy="82" rx="12" ry="8" fill="#FFC200" stroke="#1a1100" stroke-width="2" transform="rotate(-30 20 82)"/>
+        <ellipse cx="48" cy="124" rx="14" ry="6" fill="#FF9900" stroke="#1a1100" stroke-width="2"/>
+        <ellipse cx="72" cy="124" rx="14" ry="6" fill="#FF9900" stroke="#1a1100" stroke-width="2"/>
+      </svg>
+    </div>
+
+    <div class="subtitle">welcome back, duck 🦆</div>
+
+    <!-- Fields -->
+    <div class="field">
+      <label for="username">USERNAME</label>
+      <input id="username" type="text" placeholder="your username" autocomplete="username" />
+    </div>
+
+    <div class="field">
+      <label for="password">PASSWORD</label>
+      <input id="password" type="password" placeholder="••••••••" autocomplete="current-password" />
+    </div>
+
+    <button class="btn-login" id="loginBtn" onclick="handleLogin()">LOGIN 🐥</button>
+
+    <div class="status" id="status"></div>
+
+    <div class="signup-row">
+      don't have an account?
+      <a href="/signup" class="btn-signup">SIGN UP</a>
+    </div>
+  </div>
+
+  <script>
+    /* ── Emoji scatter (same as landing) ── */
+    const emojis = ['🦆','📚','✏️','🌟','📖','🎓','⭐','🖊️','📝','🔖'];
+    for (let i = 0; i < 28; i++) {
+      let x, y, tries = 0;
+      do { x = Math.random()*96+2; y = Math.random()*92+2; tries++; }
+      while (x>20 && x<80 && y>15 && y<85 && tries < 20);
+      const el = document.createElement('div');
+      el.className = 'deco';
+      el.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+      const size  = 14 + Math.random()*12;
+      const dur   = 7  + Math.random()*8;
+      const delay = -(Math.random()*dur);
+      const rot   = (Math.random()*30-15)+'deg';
+      const op    = (0.13+Math.random()*0.15).toFixed(2);
+      el.style.cssText = `left:${x}%;top:${y}%;font-size:${size}px;animation-duration:${dur}s;animation-delay:${delay}s;--rot:${rot};--op:${op};`;
+      document.body.insertBefore(el, document.body.firstChild);
+    }
+
+    /* ── Login handler ── */
+    async function handleLogin() {
+      console.log("Script Loaded")
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value;
+      const formData = new URLSearchParams();
+      formData.append("username", username);
+      formData.append("password", password);
+      const btn      = document.getElementById('loginBtn');
+      const status   = document.getElementById('status');
+
+      status.className = 'status';
+      status.textContent = '';
+
+      if (!username || !password) {
+        status.className = 'status error';
+        status.textContent = 'quack! fill in both fields 🦆';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span> LOGGING IN...';
+
+      try {
+        const res = await fetch('http://127.0.0.1:8000/token', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: formData
+        });
+
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err.detail || err.message || `Error ${res.status}`);
+        }
+
+        const data = await res.json();
+        const token = data.access_token || data.token || data;
+
+        localStorage.setItem('token', token);
+
+        status.className = 'status success';
+        status.textContent = 'quack quack! logged in ✅';
+        btn.innerHTML = 'LOGGED IN 🐥';
+
+        // Redirect after short delay — adjust href as needed
+        setTimeout(() => { window.location.href = 'dashboard.html'; }, 900);
+
+      } catch (err) {
+        status.className = 'status error';
+        status.textContent = '🦆 ' + err.message;
+        btn.disabled = false;
+        btn.innerHTML = 'LOGIN 🐥';
+      }
+    }
+
+    /* Allow Enter key to submit */
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Enter') handleLogin();
+    });
+  </script>
+
+</body>
+</html>

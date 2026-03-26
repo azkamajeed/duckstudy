@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>DuckStudy</title>
+  <link href="https://fonts.googleapis.com/css2?family=Jersey+10&family=Nunito:wght@400;700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --yellow: #FFFF00;
+      --yolk: #FFD700;
+      --orange: #FF9900;
+      --deep: #FFB300;
+      --black: #1a1100;
+      --white: #fffde7;
+    }
+
+    body {
+      background-color: var(--yellow);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Nunito', sans-serif;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Polka dot background */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: radial-gradient(circle, rgba(0,0,0,0.07) 2px, transparent 2px);
+      background-size: 36px 36px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Floating blobs */
+    .blob {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(60px);
+      opacity: 0.35;
+      pointer-events: none;
+      z-index: 0;
+      animation: drift 8s ease-in-out infinite alternate;
+    }
+    .blob1 { width: 340px; height: 340px; background: #FFD700; top: -80px; left: -80px; animation-duration: 9s; }
+    .blob2 { width: 260px; height: 260px; background: #FF9900; bottom: -60px; right: -60px; animation-duration: 11s; }
+    .blob3 { width: 180px; height: 180px; background: #FFF176; top: 50%; left: 70%; animation-duration: 7s; }
+
+    @keyframes drift {
+      from { transform: translate(0, 0) scale(1); }
+      to   { transform: translate(30px, 20px) scale(1.08); }
+    }
+
+    /* Main container */
+    .hero {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0px;
+      text-align: center;
+    }
+
+    /* Logo row */
+    .logo-row {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .logo-text {
+      font-family: 'Jersey 10', cursive;
+      font-size: clamp(52px, 11vw, 110px);
+      color: var(--black);
+      letter-spacing: 2px;
+      text-shadow:
+        4px 4px 0 var(--orange),
+        8px 8px 0 rgba(0,0,0,0.12);
+      line-height: 1;
+      user-select: none;
+    }
+
+    /* Duck SVG */
+    .duck-wrap {
+      display: flex;
+      align-items: flex-end;
+    }
+
+    .duck {
+      width: clamp(64px, 10vw, 110px);
+      height: auto;
+      animation: waddle 0.7s ease-in-out infinite alternate, float 3s ease-in-out infinite alternate;
+      transform-origin: bottom center;
+      filter: drop-shadow(3px 6px 0px rgba(0,0,0,0.18));
+    }
+
+    @keyframes waddle {
+      from { transform: rotate(-6deg) translateY(0px); }
+      to   { transform: rotate(6deg) translateY(-6px); }
+    }
+
+    @keyframes float {
+      from { transform: translateY(0px); }
+      to   { transform: translateY(-10px); }
+    }
+
+    /* Tagline */
+    .tagline {
+      margin-top: 18px;
+      font-family: 'Jersey 10', cursive;
+      font-size: clamp(18px, 3.5vw, 32px);
+      color: var(--black);
+      letter-spacing: 1.5px;
+      background: var(--orange);
+      padding: 8px 28px 10px;
+      border-radius: 999px;
+      border: 3px solid var(--black);
+      box-shadow: 4px 4px 0 var(--black);
+      animation: tagline-pop 0.7s cubic-bezier(.36,1.6,.5,1) 0.3s both;
+    }
+
+    @keyframes tagline-pop {
+      from { opacity: 0; transform: scale(0.7) translateY(20px); }
+      to   { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    /* CTA Button */
+    .cta {
+      margin-top: 36px;
+      font-family: 'Jersey 10', cursive;
+      font-size: clamp(20px, 3vw, 30px);
+      letter-spacing: 2px;
+      color: var(--black);
+      background: var(--yellow);
+      border: 3.5px solid var(--black);
+      border-radius: 16px;
+      padding: 14px 48px 16px;
+      cursor: pointer;
+      box-shadow: 5px 5px 0 var(--black);
+      transition: transform 0.1s, box-shadow 0.1s, background 0.15s;
+      position: relative;
+      overflow: hidden;
+      animation: btn-pop 0.7s cubic-bezier(.36,1.6,.5,1) 0.6s both;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .cta::after {
+      content: ' 🐥';
+      font-size: 0.85em;
+    }
+
+    .cta:hover {
+      background: var(--deep);
+      transform: translate(-2px, -2px);
+      box-shadow: 8px 8px 0 var(--black);
+    }
+
+    .cta:active {
+      transform: translate(3px, 3px);
+      box-shadow: 2px 2px 0 var(--black);
+    }
+
+    @keyframes btn-pop {
+      from { opacity: 0; transform: scale(0.6); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+
+    /* Quack bubble that appears on hover */
+    .quack-bubble {
+      position: absolute;
+      top: -42px;
+      left: 50%;
+      transform: translateX(-50%) scale(0);
+      background: white;
+      border: 2.5px solid var(--black);
+      border-radius: 12px;
+      padding: 4px 14px;
+      font-family: 'Jersey 10', cursive;
+      font-size: 18px;
+      white-space: nowrap;
+      pointer-events: none;
+      transition: transform 0.2s cubic-bezier(.36,1.6,.5,1);
+    }
+
+    .quack-bubble::after {
+      content: '';
+      position: absolute;
+      bottom: -10px; left: 50%;
+      transform: translateX(-50%);
+      border: 6px solid transparent;
+      border-top-color: var(--black);
+    }
+
+    .cta:hover .quack-bubble {
+      transform: translateX(-50%) scale(1);
+    }
+
+    /* Scattered emoji deco */
+    .deco {
+      position: fixed;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0;
+      animation: gentle-float linear infinite;
+    }
+
+    @keyframes gentle-float {
+      0%   { transform: translateY(0px) rotate(0deg);   opacity: 0; }
+      10%  { opacity: var(--op); }
+      90%  { opacity: var(--op); }
+      100% { transform: translateY(-28px) rotate(var(--rot)); opacity: 0; }
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- Blobs -->
+  <div class="blob blob1"></div>
+  <div class="blob blob2"></div>
+  <div class="blob blob3"></div>
+
+  <script>
+    const emojis = ['🦆','📚','✏️','🌟','📖','🎓','⭐','🖊️','📝','🔖'];
+    const count = 28;
+    // Avoid center zone (40%–60% x, 30%–70% y)
+    function notCenter(x, y) {
+      return !(x > 30 && x < 70 && y > 25 && y < 75);
+    }
+    for (let i = 0; i < count; i++) {
+      let x, y, attempts = 0;
+      do { x = Math.random() * 96 + 2; y = Math.random() * 92 + 2; attempts++; }
+      while (!notCenter(x, y) && attempts < 20);
+
+      const el = document.createElement('div');
+      el.className = 'deco';
+      el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      const size = 14 + Math.random() * 12;
+      const dur  = 7 + Math.random() * 8;
+      const delay = -(Math.random() * dur);
+      const rot  = (Math.random() * 30 - 15) + 'deg';
+      const op   = (0.13 + Math.random() * 0.15).toFixed(2);
+      el.style.cssText = `
+        left:${x}%; top:${y}%;
+        font-size:${size}px;
+        animation-duration:${dur}s;
+        animation-delay:${delay}s;
+        --rot:${rot};
+        --op:${op};
+      `;
+      document.body.insertBefore(el, document.body.firstChild);
+    }
+  </script>
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="logo-row">
+      <span class="logo-text">DUCKSTUDY</span>
+      <div class="duck-wrap">
+        <!-- Inline SVG duck with glasses -->
+        <svg class="duck" viewBox="0 0 120 130" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Body -->
+          <ellipse cx="60" cy="90" rx="44" ry="36" fill="#FFD700" stroke="#1a1100" stroke-width="3"/>
+          <!-- Wing -->
+          <ellipse cx="38" cy="94" rx="18" ry="11" fill="#FFC200" stroke="#1a1100" stroke-width="2" transform="rotate(-15 38 94)"/>
+          <!-- Head -->
+          <circle cx="72" cy="46" r="28" fill="#FFD700" stroke="#1a1100" stroke-width="3"/>
+          <!-- Beak -->
+          <ellipse cx="97" cy="52" rx="14" ry="8" fill="#FF9900" stroke="#1a1100" stroke-width="2.5"/>
+          <!-- Eye white -->
+          <circle cx="80" cy="40" r="9" fill="white" stroke="#1a1100" stroke-width="2"/>
+          <!-- Pupil -->
+          <circle cx="82" cy="41" r="4.5" fill="#1a1100"/>
+          <!-- Eye shine -->
+          <circle cx="84" cy="39" r="1.5" fill="white"/>
+          <!-- Glasses frame left -->
+          <rect x="67" y="33" width="17" height="13" rx="4" fill="none" stroke="#1a1100" stroke-width="2.5"/>
+          <!-- Glasses bridge -->
+          <line x1="84" y1="39" x2="90" y2="39" stroke="#1a1100" stroke-width="2"/>
+          <!-- Glasses frame right -->
+          <rect x="90" y="33" width="14" height="13" rx="4" fill="none" stroke="#1a1100" stroke-width="2.5"/>
+          <!-- Tail -->
+          <ellipse cx="20" cy="82" rx="12" ry="8" fill="#FFC200" stroke="#1a1100" stroke-width="2" transform="rotate(-30 20 82)"/>
+          <!-- Feet -->
+          <ellipse cx="48" cy="124" rx="14" ry="6" fill="#FF9900" stroke="#1a1100" stroke-width="2"/>
+          <ellipse cx="72" cy="124" rx="14" ry="6" fill="#FF9900" stroke="#1a1100" stroke-width="2"/>
+        </svg>
+      </div>
+    </div>
+
+    <div class="tagline">good ducks quack and study</div>
+
+    <a class="cta" href="#">
+      <span class="quack-bubble">QUACK!</span>
+      GET STARTED
+    </a>
+  </div>
+
+</body>
+</html>

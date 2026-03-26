@@ -1,0 +1,676 @@
+
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>DuckStudy — Quiz</title>
+  <link href="https://fonts.googleapis.com/css2?family=Jersey+10&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+ 
+    :root {
+      --yellow: #FFFF00;
+      --yolk:   #FFD700;
+      --orange: #FF9900;
+      --deep:   #FFB300;
+      --black:  #1a1100;
+      --butter: #FFFACD;
+      --green:  #2ecc40;
+      --red:    #e74c3c;
+    }
+ 
+    body {
+      background-color: var(--yellow);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      font-family: 'Nunito', sans-serif;
+      overflow-x: hidden;
+      position: relative;
+    }
+ 
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: radial-gradient(circle, rgba(0,0,0,0.07) 2px, transparent 2px);
+      background-size: 36px 36px;
+      pointer-events: none; z-index: 0;
+    }
+ 
+    .blob {
+      position: fixed; border-radius: 50%;
+      filter: blur(60px); opacity: 0.30;
+      pointer-events: none; z-index: 0;
+      animation: drift 8s ease-in-out infinite alternate;
+    }
+    .blob1 { width:300px; height:300px; background:#FFD700; top:-80px;    left:-80px;  animation-duration:9s; }
+    .blob2 { width:220px; height:220px; background:#FF9900; bottom:-60px; right:-60px; animation-duration:11s; }
+    @keyframes drift {
+      from { transform: translate(0,0) scale(1); }
+      to   { transform: translate(30px,20px) scale(1.08); }
+    }
+ 
+    .deco {
+      position: fixed; pointer-events: none;
+      z-index: 0; opacity: 0;
+      animation: gentle-float linear infinite;
+    }
+    @keyframes gentle-float {
+      0%   { transform: translateY(0px)   rotate(0deg);      opacity: 0; }
+      10%  { opacity: var(--op); }
+      90%  { opacity: var(--op); }
+      100% { transform: translateY(-28px) rotate(var(--rot)); opacity: 0; }
+    }
+ 
+    /* ── Navbar ── */
+    .navbar {
+      position: relative; z-index: 10;
+      background: var(--butter);
+      border-bottom: 3px solid var(--black);
+      box-shadow: 0 4px 0 var(--black);
+      padding: 12px 20px;
+      display: flex; align-items: center; gap: 12px;
+      flex-shrink: 0;
+    }
+    .back-btn {
+      font-family: 'Jersey 10', cursive; font-size: 18px;
+      color: var(--black); background: var(--yellow);
+      border: 2.5px solid var(--black); border-radius: 10px;
+      padding: 4px 14px 6px; box-shadow: 3px 3px 0 var(--black);
+      text-decoration: none; cursor: pointer;
+      transition: transform 0.1s, box-shadow 0.1s; flex-shrink: 0;
+    }
+    .back-btn:hover  { transform: translate(-1px,-1px); box-shadow: 5px 5px 0 var(--black); }
+    .back-btn:active { transform: translate(2px,2px);   box-shadow: 1px 1px 0 var(--black); }
+    .nav-logo { display: flex; align-items: center; gap: 8px; flex: 1; }
+    .nav-logo-text {
+      font-family: 'Jersey 10', cursive;
+      font-size: clamp(22px, 5vw, 32px);
+      color: var(--black); letter-spacing: 2px;
+      text-shadow: 2px 2px 0 var(--orange); user-select: none;
+    }
+    .nav-duck {
+      width: clamp(30px, 6vw, 42px); height: auto;
+      animation: waddle 0.7s ease-in-out infinite alternate;
+      transform-origin: bottom center;
+      filter: drop-shadow(1px 3px 0 rgba(0,0,0,0.13));
+    }
+    @keyframes waddle {
+      from { transform: rotate(-6deg) translateY(0); }
+      to   { transform: rotate(6deg)  translateY(-4px); }
+    }
+    .quacks-pill {
+      font-family: 'Jersey 10', cursive; font-size: 18px;
+      background: var(--orange); color: var(--black);
+      border: 2.5px solid var(--black); border-radius: 999px;
+      padding: 4px 16px 6px; box-shadow: 3px 3px 0 var(--black);
+      flex-shrink: 0;
+    }
+ 
+    /* ── Main content ── */
+    .main {
+      position: relative; z-index: 1;
+      flex: 1;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      padding: 32px 20px 40px;
+      gap: 24px;
+    }
+ 
+    /* ── Screens ── */
+    .screen { display: none; flex-direction: column; align-items: center; gap: 20px; width: 100%; max-width: 520px; }
+    .screen.active { display: flex; }
+ 
+    /* ── Start screen ── */
+    .start-duck-big {
+      font-size: 72px;
+      animation: float-big 3s ease-in-out infinite alternate;
+    }
+    @keyframes float-big {
+      from { transform: translateY(0); }
+      to   { transform: translateY(-14px); }
+    }
+    .start-title {
+      font-family: 'Jersey 10', cursive; font-size: clamp(32px, 7vw, 52px);
+      color: var(--black); letter-spacing: 2px; text-align: center;
+      text-shadow: 3px 3px 0 var(--orange);
+    }
+    .start-sub {
+      font-family: 'Jersey 10', cursive; font-size: 18px;
+      color: var(--black); opacity: 0.55; letter-spacing: 1px; text-align: center;
+    }
+    .btn-generate {
+      font-family: 'Jersey 10', cursive; font-size: 24px; letter-spacing: 2px;
+      color: var(--black); background: var(--orange);
+      border: 3.5px solid var(--black); border-radius: 16px;
+      padding: 16px 48px 18px; cursor: pointer;
+      box-shadow: 6px 6px 0 var(--black);
+      transition: transform 0.1s, box-shadow 0.1s, background 0.15s;
+      animation: pop-in 0.5s cubic-bezier(.36,1.4,.5,1) both;
+    }
+    .btn-generate:hover  { background: var(--deep); transform: translate(-2px,-2px); box-shadow: 9px 9px 0 var(--black); }
+    .btn-generate:active { transform: translate(3px,3px); box-shadow: 3px 3px 0 var(--black); }
+    .btn-generate:disabled { opacity: 0.55; cursor: not-allowed; transform: none; box-shadow: 6px 6px 0 var(--black); }
+ 
+    /* ── Loading screen ── */
+    .loading-duck { font-size: 56px; animation: spin-duck 0.8s linear infinite; display: inline-block; }
+    @keyframes spin-duck { to { transform: rotate(360deg); } }
+    .loading-text {
+      font-family: 'Jersey 10', cursive; font-size: 22px;
+      color: var(--black); letter-spacing: 2px; opacity: 0.7;
+    }
+ 
+    /* ── Quiz screen ── */
+    .progress-bar-wrap { width: 100%; }
+    .progress-info {
+      display: flex; justify-content: space-between;
+      font-family: 'Jersey 10', cursive; font-size: 16px;
+      color: var(--black); opacity: 0.55; margin-bottom: 6px; letter-spacing: 1px;
+    }
+    .progress-track {
+      width: 100%; height: 12px;
+      background: rgba(0,0,0,0.10);
+      border: 2.5px solid var(--black); border-radius: 999px; overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--orange), var(--yolk));
+      border-radius: 999px;
+      transition: width 0.5s ease;
+    }
+ 
+    .question-card {
+      background: var(--butter);
+      border: 3.5px solid var(--black); border-radius: 24px;
+      box-shadow: 7px 7px 0 var(--black);
+      padding: 28px 28px 24px;
+      width: 100%;
+      animation: pop-in 0.4s cubic-bezier(.36,1.4,.5,1) both;
+    }
+    .q-label {
+      font-family: 'Jersey 10', cursive; font-size: 14px;
+      letter-spacing: 2px; color: var(--black); opacity: 0.45; margin-bottom: 10px;
+    }
+    .q-text {
+      font-family: 'Nunito', sans-serif; font-size: clamp(16px, 3.5vw, 20px);
+      font-weight: 700; color: var(--black); line-height: 1.5;
+    }
+ 
+    .options-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 12px; width: 100%;
+    }
+    .opt-btn {
+      font-family: 'Nunito', sans-serif; font-size: 14px; font-weight: 700;
+      color: var(--black); background: var(--yellow);
+      border: 3px solid var(--black); border-radius: 14px;
+      padding: 14px 12px; cursor: pointer;
+      box-shadow: 4px 4px 0 var(--black);
+      transition: transform 0.1s, box-shadow 0.1s, background 0.15s;
+      line-height: 1.4; text-align: left;
+      animation: pop-in 0.4s cubic-bezier(.36,1.4,.5,1) both;
+    }
+    .opt-btn:nth-child(1) { animation-delay: 0.05s; }
+    .opt-btn:nth-child(2) { animation-delay: 0.10s; }
+    .opt-btn:nth-child(3) { animation-delay: 0.15s; }
+    .opt-btn:nth-child(4) { animation-delay: 0.20s; }
+    .opt-btn:hover:not(:disabled) { transform: translate(-2px,-2px); box-shadow: 6px 6px 0 var(--black); background: var(--yolk); }
+    .opt-btn:active:not(:disabled) { transform: translate(2px,2px); box-shadow: 2px 2px 0 var(--black); }
+    .opt-btn:disabled { cursor: not-allowed; }
+    .opt-btn.correct { background: #b7f7b7 !important; border-color: var(--green) !important; box-shadow: 4px 4px 0 var(--green) !important; }
+    .opt-btn.wrong   { background: #ffd0cc !important; border-color: var(--red)   !important; box-shadow: 4px 4px 0 var(--red)   !important; }
+ 
+    /* ── Result toast ── */
+    .result-toast {
+      width: 100%;
+      background: var(--butter);
+      border: 3px solid var(--black); border-radius: 18px;
+      box-shadow: 5px 5px 0 var(--black);
+      padding: 16px 22px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      animation: pop-in 0.4s cubic-bezier(.36,1.4,.5,1) both;
+    }
+    .result-left { display: flex; align-items: center; gap: 10px; }
+    .result-icon { font-size: 28px; }
+    .result-label {
+      font-family: 'Jersey 10', cursive; font-size: 22px; color: var(--black); letter-spacing: 1px;
+    }
+    .result-quacks {
+      font-family: 'Jersey 10', cursive; font-size: 20px;
+      color: var(--black); background: var(--orange);
+      border: 2.5px solid var(--black); border-radius: 999px;
+      padding: 4px 18px 6px; box-shadow: 3px 3px 0 var(--black);
+      white-space: nowrap;
+    }
+    .btn-next {
+      font-family: 'Jersey 10', cursive; font-size: 20px; letter-spacing: 1.5px;
+      color: var(--black); background: var(--orange);
+      border: 3px solid var(--black); border-radius: 14px;
+      padding: 12px 32px 14px; cursor: pointer;
+      box-shadow: 5px 5px 0 var(--black);
+      width: 100%;
+      transition: transform 0.1s, box-shadow 0.1s, background 0.15s;
+    }
+    .btn-next:hover  { background: var(--deep); transform: translate(-2px,-2px); box-shadow: 8px 8px 0 var(--black); }
+    .btn-next:active { transform: translate(3px,3px); box-shadow: 2px 2px 0 var(--black); }
+ 
+    /* ── Done screen ── */
+    .done-card {
+      background: var(--butter);
+      border: 3.5px solid var(--black); border-radius: 28px;
+      box-shadow: 8px 8px 0 var(--black);
+      padding: 36px 32px 40px;
+      width: 100%; text-align: center;
+      display: flex; flex-direction: column; align-items: center; gap: 14px;
+      animation: pop-in 0.5s cubic-bezier(.36,1.4,.5,1) both;
+    }
+    .done-emoji { font-size: 64px; animation: float-big 2.5s ease-in-out infinite alternate; }
+    .done-title {
+      font-family: 'Jersey 10', cursive; font-size: clamp(28px, 6vw, 44px);
+      color: var(--black); letter-spacing: 2px; text-shadow: 3px 3px 0 var(--orange);
+    }
+    .done-score {
+      font-family: 'Jersey 10', cursive; font-size: 22px;
+      color: var(--black); opacity: 0.7; letter-spacing: 1px;
+    }
+    .done-quacks {
+      font-family: 'Jersey 10', cursive; font-size: 26px;
+      background: var(--orange); color: var(--black);
+      border: 3px solid var(--black); border-radius: 999px;
+      padding: 8px 32px 10px; box-shadow: 4px 4px 0 var(--black);
+    }
+    .btn-retry {
+      font-family: 'Jersey 10', cursive; font-size: 22px; letter-spacing: 2px;
+      color: var(--black); background: var(--yolk);
+      border: 3px solid var(--black); border-radius: 14px;
+      padding: 14px 40px 16px; cursor: pointer;
+      box-shadow: 5px 5px 0 var(--black);
+      transition: transform 0.1s, box-shadow 0.1s, background 0.15s;
+    }
+    .btn-retry:hover  { background: var(--orange); transform: translate(-2px,-2px); box-shadow: 8px 8px 0 var(--black); }
+    .btn-retry:active { transform: translate(3px,3px); box-shadow: 2px 2px 0 var(--black); }
+ 
+    @keyframes pop-in {
+      from { opacity:0; transform: scale(0.88) translateY(18px); }
+      to   { opacity:1; transform: scale(1)    translateY(0); }
+    }
+ 
+    /* ── Start screen inputs ── */
+    .start-inputs {
+      width: 100%;
+      display: flex; flex-direction: column; gap: 14px;
+      background: var(--butter);
+      border: 3.5px solid var(--black); border-radius: 22px;
+      box-shadow: 6px 6px 0 var(--black);
+      padding: 22px 24px 20px;
+    }
+    .start-field {
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .start-field label {
+      font-family: 'Jersey 10', cursive; font-size: 17px;
+      color: var(--black); letter-spacing: 1px;
+    }
+    .start-field input {
+      font-family: 'Nunito', sans-serif; font-size: 15px; font-weight: 600;
+      color: var(--black); background: var(--yellow);
+      border: 3px solid var(--black); border-radius: 12px;
+      padding: 11px 16px; outline: none;
+      box-shadow: 3px 3px 0 var(--black);
+      transition: box-shadow 0.15s, transform 0.15s;
+      width: 100%;
+    }
+    .start-field input::placeholder { color: rgba(26,17,0,0.35); font-weight: 400; }
+    .start-field input:focus { box-shadow: 5px 5px 0 var(--black); transform: translate(-1px,-1px); }
+    .start-field input[type="number"] { -moz-appearance: textfield; }
+    .start-field input[type="number"]::-webkit-outer-spin-button,
+    .start-field input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+ 
+    /* Spinner */
+    .spinner {
+      display: inline-block; width: 18px; height: 18px;
+      border: 3px solid var(--black); border-top-color: transparent;
+      border-radius: 50%; animation: spin 0.6s linear infinite;
+      vertical-align: middle; margin-right: 6px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+ 
+  <div class="blob blob1"></div>
+  <div class="blob blob2"></div>
+ 
+  <!-- Navbar -->
+  <nav class="navbar">
+    <a href="/home" class="back-btn">← BACK</a>
+    <div class="nav-logo">
+      <span class="nav-logo-text">DUCKSTUDY</span>
+      <svg class="nav-duck" viewBox="0 0 120 130" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="60" cy="90" rx="44" ry="36" fill="#FFD700" stroke="#1a1100" stroke-width="3"/>
+        <ellipse cx="38" cy="94" rx="18" ry="11" fill="#FFC200" stroke="#1a1100" stroke-width="2" transform="rotate(-15 38 94)"/>
+        <circle cx="72" cy="46" r="28" fill="#FFD700" stroke="#1a1100" stroke-width="3"/>
+        <ellipse cx="97" cy="52" rx="14" ry="8" fill="#FF9900" stroke="#1a1100" stroke-width="2.5"/>
+        <circle cx="80" cy="40" r="9" fill="white" stroke="#1a1100" stroke-width="2"/>
+        <circle cx="82" cy="41" r="4.5" fill="#1a1100"/>
+        <circle cx="84" cy="39" r="1.5" fill="white"/>
+        <rect x="67" y="33" width="17" height="13" rx="4" fill="none" stroke="#1a1100" stroke-width="2.5"/>
+        <line x1="84" y1="39" x2="90" y2="39" stroke="#1a1100" stroke-width="2"/>
+        <rect x="90" y="33" width="14" height="13" rx="4" fill="none" stroke="#1a1100" stroke-width="2.5"/>
+        <ellipse cx="20" cy="82" rx="12" ry="8" fill="#FFC200" stroke="#1a1100" stroke-width="2" transform="rotate(-30 20 82)"/>
+        <ellipse cx="48" cy="124" rx="14" ry="6" fill="#FF9900" stroke="#1a1100" stroke-width="2"/>
+        <ellipse cx="72" cy="124" rx="14" ry="6" fill="#FF9900" stroke="#1a1100" stroke-width="2"/>
+      </svg>
+    </div>
+    <div class="quacks-pill">🦆 <span id="navQuacks">0</span></div>
+  </nav>
+ 
+  <div class="main">
+ 
+    <!-- START SCREEN -->
+    <div class="screen active" id="screenStart">
+      <div class="start-duck-big">🦆</div>
+      <div class="start-title">QUIZ TIME!</div>
+      <div class="start-sub">test your knowledge, earn quacks</div>
+ 
+      <div class="start-inputs">
+        <div class="start-field">
+          <label for="quizTopic">WHAT SHOULD BE QUACKED? 🦆</label>
+          <input
+            type="text"
+            id="quizTopic"
+            placeholder="e.g. Photosynthesis, World War II..."
+            autocomplete="off"
+          />
+        </div>
+        <div class="start-field">
+          <label for="quizCount">NUMBER OF QUESTIONS</label>
+          <input
+            type="number"
+            id="quizCount"
+            placeholder="e.g. 5"
+            min="1"
+            max="20"
+            value="5"
+          />
+        </div>
+      </div>
+ 
+      <button class="btn-generate" id="btnGenerate" onclick="startQuiz()">
+        GENERATE QUESTIONS 📝
+      </button>
+    </div>
+ 
+    <!-- LOADING SCREEN -->
+    <div class="screen" id="screenLoading">
+      <div class="loading-duck">🦆</div>
+      <div class="loading-text">PREPARING YOUR QUIZ...</div>
+    </div>
+ 
+    <!-- QUIZ SCREEN -->
+    <div class="screen" id="screenQuiz">
+      <div class="progress-bar-wrap">
+        <div class="progress-info">
+          <span id="qCounter">Q 1 / 5</span>
+          <span id="qScore">0 correct</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill" style="width:0%"></div>
+        </div>
+      </div>
+ 
+      <div class="question-card">
+        <div class="q-label" id="qLabel">QUESTION 1</div>
+        <div class="q-text"  id="qText">Loading...</div>
+      </div>
+ 
+      <div class="options-grid" id="optionsGrid"></div>
+ 
+      <div id="resultToast" style="display:none"></div>
+      <button class="btn-next" id="btnNext" style="display:none" onclick="nextQuestion()">
+        NEXT QUESTION →
+      </button>
+    </div>
+ 
+    <!-- DONE SCREEN -->
+    <div class="screen" id="screenDone">
+      <div class="done-card">
+        <div class="done-emoji" id="doneEmoji">🎉</div>
+        <div class="done-title">QUIZ DONE!</div>
+        <div class="done-score" id="doneScore">YOU GOT 0 / 0 CORRECT</div>
+        <div class="done-quacks" id="doneQuacks">🦆 +0 QUACKS</div>
+        <button class="btn-retry" onclick="resetQuiz()">TRY AGAIN 🔄</button>
+      </div>
+    </div>
+ 
+  </div>
+ 
+  <script>
+    /* ── Emoji scatter ── */
+    const emojiList = ['🦆','📚','✏️','🌟','📖','🎓','⭐','🖊️','📝','🔖'];
+    for (let i = 0; i < 18; i++) {
+      let x, y, t = 0;
+      do { x = Math.random()*96+2; y = Math.random()*92+2; t++; }
+      while (x>10 && x<90 && y>10 && y<90 && t < 20);
+      const el = document.createElement('div');
+      el.className = 'deco';
+      el.textContent = emojiList[Math.floor(Math.random()*emojiList.length)];
+      const size = 14+Math.random()*10, dur = 7+Math.random()*8, delay = -(Math.random()*dur);
+      el.style.cssText = `left:${x}%;top:${y}%;font-size:${size}px;animation-duration:${dur}s;animation-delay:${delay}s;--rot:${(Math.random()*30-15)}deg;--op:${(0.10+Math.random()*0.12).toFixed(2)};`;
+      document.body.insertBefore(el, document.body.firstChild);
+    }
+ 
+    /* ── State ── */
+    let questions = [];
+    let currentIdx = 0;
+    let correctCount = 0;
+    let totalQuacks = 0;
+    let answered = false;
+ 
+    const token = () => localStorage.getItem('token');
+    const authHeaders = () => ({
+      'Content-Type': 'application/json',
+      ...(token() ? { 'Authorization': `Bearer ${token()}` } : {})
+    });
+ 
+    /* ── Screen switcher ── */
+    function showScreen(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+    }
+ 
+    /* ── Update quacks display ── */
+    function updateQuacks(n) {
+      totalQuacks += n;
+      document.getElementById('navQuacks').textContent = totalQuacks;
+    }
+ 
+    /* ── Start quiz ── */
+ async function startQuiz() {
+  const topic = document.getElementById('quizTopic').value.trim();
+  const count = parseInt(document.getElementById('quizCount').value) || 5;
+  const btn   = document.getElementById('btnGenerate');
+
+  if (!topic) {
+    const inp = document.getElementById('quizTopic');
+    inp.style.boxShadow = '0 0 0 3px #e74c3c, 3px 3px 0 #1a1100';
+    inp.focus();
+    setTimeout(() => inp.style.boxShadow = '', 1000);
+    return;
+  }
+
+  const token = localStorage.getItem('token');
+
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> GENERATING...';
+  showScreen('screenLoading');
+
+  try {
+    // Step 1: generate questions
+    await fetch('http://127.0.0.1:8000/generate-questions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      },
+      body: JSON.stringify({
+        topic: topic,
+        num_questions: count   // ✅ FIXED
+      })
+    });
+
+    // Step 2: fetch questions
+    const res = await fetch('http://127.0.0.1:8000/questions', {
+      headers: {
+        'Authorization': `Bearer ${token}`
+      }
+    });
+
+    if (!res.ok) throw new Error(`Failed to load questions (${res.status})`);
+
+    const data = await res.json();
+
+    questions = data.questions ?? [];
+    if (!questions.length) throw new Error('No questions returned');
+
+    currentIdx = 0;
+    correctCount = 0;
+    answered = false;
+
+    showScreen('screenQuiz');
+    renderQuestion();
+
+  } catch (err) {
+    showScreen('screenStart');
+    btn.disabled = false;
+    btn.innerHTML = 'GENERATE QUESTIONS 📝';
+    alert('🦆 ' + err.message);
+  }
+}
+ 
+    /* ── Render current question ── */
+    function renderQuestion() {
+      answered = false;
+      const q   = questions[currentIdx];
+      const tot = questions.length;
+ 
+      document.getElementById('qCounter').textContent  = `Q ${currentIdx+1} / ${tot}`;
+      document.getElementById('qScore').textContent    = `${correctCount} correct`;
+      document.getElementById('qLabel').textContent    = `QUESTION ${currentIdx+1}`;
+      document.getElementById('qText').textContent     = q.question ?? q.text ?? q.q ?? '';
+      document.getElementById('progressFill').style.width = ((currentIdx / tot) * 100) + '%';
+      document.getElementById('resultToast').style.display = 'none';
+      document.getElementById('btnNext').style.display     = 'none';
+ 
+      const grid = document.getElementById('optionsGrid');
+      grid.innerHTML = '';
+ 
+      const options = q.options ?? q.choices ?? q.answers ?? [];
+      options.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'opt-btn';
+        btn.textContent = opt;
+        btn.style.animationDelay = (0.05 * (i+1)) + 's';
+        btn.onclick = () => submitAnswer(opt, btn, options, q);
+        grid.appendChild(btn);
+      });
+    }
+ 
+    /* ── Submit answer ── */
+   async function submitAnswer(selected, clickedBtn, allOptions, q) {
+  if (answered) return;
+  answered = true;
+
+  document.querySelectorAll('.opt-btn').forEach(b => b.disabled = true);
+
+  try {
+    const token = localStorage.getItem("token");
+
+    const res = await fetch(
+      'http://127.0.0.1:8000/answer-question?question_id=' 
+      + encodeURIComponent(q._id) 
+      + '&user_answer=' 
+      + encodeURIComponent(selected),
+      {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      }
+    );
+
+    const data = await res.json();
+
+    const isCorrect     = data.correct;
+    const correctAnswer = data.correct_answer;
+    const quacksEarned  = data.quacks_earned;
+
+    // Highlight buttons
+    document.querySelectorAll('.opt-btn').forEach(b => {
+      if (b.textContent === correctAnswer) b.classList.add('correct');
+      else if (b === clickedBtn && !isCorrect) b.classList.add('wrong');
+    });
+
+    if (isCorrect) correctCount++;
+    updateQuacks(quacksEarned);
+
+    // Result UI
+    const toast = document.getElementById('resultToast');
+    toast.style.display = 'flex';
+    toast.innerHTML = `
+      <div class="result-left">
+        <span class="result-icon">${isCorrect ? '✅' : '❌'}</span>
+        <span class="result-label">${isCorrect ? 'CORRECT!' : 'WRONG!'}</span>
+      </div>
+      <div class="result-quacks">🦆 +${quacksEarned}</div>
+    `;
+
+    const isLast = currentIdx === questions.length - 1;
+    const btnNext = document.getElementById('btnNext');
+    btnNext.style.display = 'block';
+    btnNext.textContent = isLast ? 'SEE RESULTS 🎉' : 'NEXT QUESTION →';
+
+  } catch (err) {
+    answered = false;
+    document.querySelectorAll('.opt-btn').forEach(b => b.disabled = false);
+    alert('🦆 error: ' + err.message);
+  }
+}
+ 
+    /* ── Next question ── */
+    function nextQuestion() {
+      if (currentIdx === questions.length - 1) {
+        showDone();
+      } else {
+        currentIdx++;
+        renderQuestion();
+      }
+    }
+ 
+    /* ── Show done screen ── */
+    function showDone() {
+      const tot = questions.length;
+      const pct = Math.round((correctCount / tot) * 100);
+      document.getElementById('doneScore').textContent   = `YOU GOT ${correctCount} / ${tot} CORRECT`;
+      document.getElementById('doneQuacks').textContent  = `🦆 +${totalQuacks} QUACKS`;
+      document.getElementById('doneEmoji').textContent   = pct >= 80 ? '🏆' : pct >= 50 ? '🎉' : '💪';
+      document.getElementById('progressFill').style.width = '100%';
+      showScreen('screenDone');
+    }
+ 
+    /* ── Reset ── */
+    function resetQuiz() {
+      questions    = [];
+      currentIdx   = 0;
+      correctCount = 0;
+      totalQuacks  = 0;
+      document.getElementById('navQuacks').textContent = '0';
+      const btn = document.getElementById('btnGenerate');
+      btn.disabled = false;
+      btn.innerHTML = 'GENERATE QUESTIONS 📝';
+      showScreen('screenStart');
+    }
+  </script>
+ 
+</body>
+</html>
