@@ -326,3 +326,7 @@ def add_progress(data: dict, user: dict = Depends(get_current_user)):
     )
 
     return {"message": "quacks updated"}
+
+@app.get("/signup")
+def signup():
+    return {"message": "Signup page not created yet"}
